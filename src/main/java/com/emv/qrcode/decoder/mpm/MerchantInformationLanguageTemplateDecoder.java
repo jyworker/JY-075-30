@@ -16,7 +16,12 @@
 
 package com.emv.qrcode.decoder.mpm;
 
+import java.util.HashSet;
+import java.util.Set;
+
+import com.emv.qrcode.core.exception.DuplicateTagException;
 import com.emv.qrcode.core.exception.PresentedModeException;
+import com.emv.qrcode.core.utils.TLVUtils;
 import com.emv.qrcode.model.mpm.MerchantInformationLanguage;
 import com.emv.qrcode.model.mpm.MerchantInformationLanguageTemplate;
 
@@ -41,10 +46,21 @@ public final class MerchantInformationLanguageTemplateDecoder extends DecoderMpm
 
   @Override
   protected MerchantInformationLanguageTemplate decode() throws PresentedModeException {
+    final Set<String> tags = new HashSet<>();
+
     final MerchantInformationLanguageTemplate result = new MerchantInformationLanguageTemplate();
 
     while(iterator.hasNext()) {
       final String value = iterator.next();
+
+      final String tag = TLVUtils.valueOfTag(value);
+
+      if (tags.contains(tag)) {
+        throw new DuplicateTagException("MerchantInformationLanguageTemplate", tag, value);
+      }
+
+      tags.add(tag);
+
       result.setValue(DecoderMpm.decode(value, MerchantInformationLanguage.class));
     }
 

@@ -16,6 +16,10 @@
 
 package com.emv.qrcode.decoder.mpm;
 
+import java.util.HashSet;
+import java.util.Set;
+
+import com.emv.qrcode.core.exception.DuplicateTagException;
 import com.emv.qrcode.core.exception.PresentedModeException;
 import com.emv.qrcode.core.utils.TLVUtils;
 import com.emv.qrcode.model.mpm.MerchantAccountInformationReserved;
@@ -44,6 +48,7 @@ public final class MerchantAccountInformationTemplateDecoder extends DecoderMpm<
 
   @Override
   protected MerchantAccountInformationTemplate decode() throws PresentedModeException {
+    final Set<String> tags = new HashSet<>();
 
     final MerchantAccountInformationTemplate result = new MerchantAccountInformationTemplate();
 
@@ -51,6 +56,12 @@ public final class MerchantAccountInformationTemplateDecoder extends DecoderMpm<
       final String value = iterator.next();
 
       final String tag = TLVUtils.valueOfTag(value);
+
+      if (tags.contains(tag)) {
+        throw new DuplicateTagException("MerchantAccountInformationTemplate", tag, value);
+      }
+
+      tags.add(tag);
 
       result.setTag(tag);
 

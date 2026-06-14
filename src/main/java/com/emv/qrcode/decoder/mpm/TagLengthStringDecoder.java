@@ -16,6 +16,10 @@
 
 package com.emv.qrcode.decoder.mpm;
 
+import java.util.HashSet;
+import java.util.Set;
+
+import com.emv.qrcode.core.exception.DuplicateTagException;
 import com.emv.qrcode.core.exception.PresentedModeException;
 import com.emv.qrcode.core.model.mpm.TagLengthString;
 import com.emv.qrcode.core.utils.TLVUtils;
@@ -41,11 +45,22 @@ public final class TagLengthStringDecoder extends DecoderMpm<TagLengthString> {
 
   @Override
   protected TagLengthString decode() throws PresentedModeException {
+    final Set<String> tags = new HashSet<>();
+
     final TagLengthString result = new TagLengthString();
 
     while(iterator.hasNext()) {
       final String value = iterator.next();
-      result.setTag(TLVUtils.valueOfTag(value));
+
+      final String tag = TLVUtils.valueOfTag(value);
+
+      if (tags.contains(tag)) {
+        throw new DuplicateTagException("TagLengthString", tag, value);
+      }
+
+      tags.add(tag);
+
+      result.setTag(tag);
       result.setValue(TLVUtils.valueOf(value));
     }
 

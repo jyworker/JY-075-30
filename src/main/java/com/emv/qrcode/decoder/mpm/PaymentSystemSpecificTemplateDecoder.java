@@ -16,6 +16,10 @@
 
 package com.emv.qrcode.decoder.mpm;
 
+import java.util.HashSet;
+import java.util.Set;
+
+import com.emv.qrcode.core.exception.DuplicateTagException;
 import com.emv.qrcode.core.exception.PresentedModeException;
 import com.emv.qrcode.core.utils.TLVUtils;
 import com.emv.qrcode.model.mpm.PaymentSystemSpecific;
@@ -42,11 +46,22 @@ public final class PaymentSystemSpecificTemplateDecoder extends DecoderMpm<Payme
 
   @Override
   protected PaymentSystemSpecificTemplate decode() throws PresentedModeException {
+    final Set<String> tags = new HashSet<>();
+
     final PaymentSystemSpecificTemplate result = new PaymentSystemSpecificTemplate();
 
     while(iterator.hasNext()) {
       final String value = iterator.next();
-      result.setTag(TLVUtils.valueOfTag(value));
+
+      final String tag = TLVUtils.valueOfTag(value);
+
+      if (tags.contains(tag)) {
+        throw new DuplicateTagException("PaymentSystemSpecificTemplate", tag, value);
+      }
+
+      tags.add(tag);
+
+      result.setTag(tag);
       result.setValue(DecoderMpm.decode(value, PaymentSystemSpecific.class));
     }
 
